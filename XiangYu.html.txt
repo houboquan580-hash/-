@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>楚漢棋局：霸王抉擇（9 主線 + 烏江終章・完整版）</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Serif TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F4EFE4',
+            'paper-light': '#FAF7F0',
+            'paper-dark': '#E6DDD0',
+            ink: '#231F1B',
+            'ink-soft': '#544B41',
+            cinnabar: '#A62B1F',
+            'cinnabar-dark': '#7F1E15',
+            bronze: '#9A7638',
+            'bronze-light': '#C1A166',
+            pine: '#C8BEA8',
+            wujiang: '#1F1C1A',
+            'wujiang-soft': '#2C2724',
+            indigo: '#2E5B5E',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', '"Songti TC"', '"PMingLiU"', 'serif'],
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 宣紙背景與細微紙紋質感 */
+    body {
+      background-color: #F4EFE4;
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(154, 118, 56, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 85% 88%, rgba(166, 43, 31, 0.05) 0%, transparent 45%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(35, 31, 27, 0.015) 0px,
+          rgba(35, 31, 27, 0.015) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      color: #231F1B;
+      font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+      min-height: 100vh;
+    }
+
+    /* 宣紙竹簡雙線邊框 */
+    .scroll-frame {
+      background-color: rgba(250, 247, 240, 0.94);
+      border: 1.5px solid #C8BEA8;
+      box-shadow:
+        0 10px 28px -12px rgba(35, 31, 27, 0.16),
+        inset 0 0 0 4px rgba(250, 247, 240, 0.92),
+        inset 0 0 0 5px rgba(154, 118, 56, 0.28);
+    }
+
+    /* 深墨悲壯風格（事件 10：烏江亭長勸渡專屬） */
+    .wujiang-frame {
+      background-color: #1F1C1A;
+      background-image:
+        radial-gradient(circle at 80% 15%, rgba(166, 43, 31, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(154, 118, 56, 0.14) 0%, transparent 45%);
+      border: 1.5px solid #9A7638;
+      color: #F4EFE4;
+      box-shadow:
+        0 18px 40px -12px rgba(15, 12, 10, 0.55),
+        inset 0 0 0 4px rgba(31, 28, 26, 0.9),
+        inset 0 0 0 5px rgba(166, 43, 31, 0.42);
+    }
+
+    /* 朱砂印章 */
+    .seal-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #A62B1F;
+      color: #A62B1F;
+      background-color: rgba(166, 43, 31, 0.06);
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(166, 43, 31, 0.22);
+    }
+
+    .seal-solid {
+      background-color: #A62B1F;
+      color: #FAF7F0;
+      border: 1.5px solid #7F1E15;
+      letter-spacing: 0.1em;
+    }
+
+    .seal-wujiang {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #C1A166;
+      color: #F4EFE4;
+      background-color: rgba(166, 43, 31, 0.32);
+      letter-spacing: 0.15em;
+      font-weight: 700;
+    }
+
+    /* 動畫 */
+    @keyframes cardEnter {
+      0% { opacity: 0; transform: translateY(12px) scale(0.988); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card { animation: cardEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes stampDrop {
+      0% { opacity: 0; transform: scale(1.6) rotate(-14deg); }
+      65% { opacity: 1; transform: scale(0.94) rotate(-4deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-4deg); }
+    }
+    .animate-stamp { animation: stampDrop 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28) both; }
+
+    @keyframes floatDelta {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.9); }
+      18% { opacity: 1; transform: translate(-50%, -8px) scale(1.08); }
+      80% { opacity: 1; transform: translate(-50%, -22px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -32px) scale(0.92); }
+    }
+    .float-delta {
+      position: absolute;
+      left: 50%;
+      top: -6px;
+      pointer-events: none;
+      animation: floatDelta 1.3s ease-out forwards;
+      font-family: "Noto Sans TC", sans-serif;
+      font-weight: 700;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    /* 選項按鈕互動 */
+    .choice-btn {
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .choice-btn:hover {
+      transform: translateY(-2px);
+      border-color: #A62B1F;
+      background-color: #FFFFFF;
+      box-shadow: 0 8px 18px -10px rgba(166, 43, 31, 0.25);
+    }
+    .choice-btn-dark {
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .choice-btn-dark:hover {
+      transform: translateY(-2px);
+      border-color: #C1A166;
+      background-color: #342D29;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #E6DDD0; }
+    ::-webkit-scrollbar-thumb { background: #9A7638; border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-cinnabar/20 selection:text-ink">
+
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-5 flex flex-col min-h-screen">
+
+    <!-- 頂部工具列與開關 -->
+    <header class="scroll-frame rounded-xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goToTitle()" title="返回封面">
+        <span class="seal-stamp w-9 h-9 rounded-md text-sm font-black shrink-0 select-none">楚漢</span>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-widest text-ink leading-tight">楚漢棋局：霸王抉擇</h1>
+          <p class="text-[11px] text-ink-soft font-sans tracking-wide">9 主線事件 + 烏江終章・完整推導版</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs font-sans">
+        <button id="btn-toggle-strict" onclick="toggleStrictMode()"
+          class="px-2.5 py-1.5 rounded-lg border border-pine bg-paper hover:bg-paper-dark text-ink transition flex items-center gap-1.5"
+          title="切換嚴格內亂（任一回合民心歸 0 立即兵變結束）">
+          <span class="w-2 h-2 rounded-full bg-indigo" id="dot-strict"></span>
+          <span id="label-strict">標準結算</span>
+        </button>
+
+        <button id="btn-toggle-preview" onclick="togglePreviewMode()"
+          class="px-2.5 py-1.5 rounded-lg border border-pine bg-paper hover:bg-paper-dark text-ink transition flex items-center gap-1.5"
+          title="顯示或隱藏選項上的數值變化與標記預覽">
+          <span class="w-2 h-2 rounded-full bg-cinnabar" id="dot-preview"></span>
+          <span id="label-preview">顯示預覽</span>
+        </button>
+
+        <button onclick="openGalleryModal()"
+          class="px-2.5 py-1.5 rounded-lg border border-cinnabar/60 bg-cinnabar/10 hover:bg-cinnabar/20 text-cinnabar font-bold transition flex items-center gap-1.5">
+          <span>結局圖鑑</span>
+          <span id="gallery-count-badge" class="bg-cinnabar text-paper-light text-[10px] px-1.5 py-0.5 rounded-full leading-none">0/7</span>
+        </button>
+
+        <button onclick="openProbModal()"
+          class="px-2.5 py-1.5 rounded-lg border border-bronze/70 bg-bronze/10 hover:bg-bronze/20 text-bronze font-bold transition">
+          機率與示範路線
+        </button>
+
+        <button onclick="startNewGame()"
+          class="px-2.5 py-1.5 rounded-lg border border-pine bg-paper-light hover:bg-paper-dark text-ink font-medium transition">
+          重新開局
+        </button>
+      </div>
+    </header>
+
+    <!-- 動態主畫面 -->
+    <main id="app-main" class="flex-1 flex flex-col"></main>
+
+    <footer class="mt-6 text-center text-[11px] text-ink-soft/80 pb-2 font-sans tracking-wide">
+      依《史記・項羽本紀》脈絡改編・數值每回合即時鎖定 [0, 10]・支援 Enter 鍵前進下一事件
+    </footer>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 font-sans"></div>
+
+  <!-- 彈窗：結局圖鑑 -->
+  <div id="modal-gallery" class="fixed inset-0 z-40 hidden items-center justify-center bg-ink/60 backdrop-blur-xs p-3 sm:p-6" onclick="backdropClose(event, 'modal-gallery')">
+    <div class="scroll-frame rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden animate-card">
+      <div class="px-5 py-3.5 border-b border-pine bg-paper-dark/60 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="seal-stamp px-2 py-0.5 rounded text-xs">圖鑑</span>
+          <h2 class="text-lg font-bold tracking-wider">七大結局圖鑑收藏</h2>
+        </div>
+        <button onclick="closeModal('modal-gallery')" class="text-ink-soft hover:text-cinnabar text-2xl leading-none px-1">&times;</button>
+      </div>
+      <div id="gallery-content" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      <div class="px-5 py-3 border-t border-pine bg-paper-dark/40 flex items-center justify-between text-xs font-sans text-ink-soft">
+        <span id="gallery-summary-text">已解鎖 0 / 7 種結局</span>
+        <button onclick="resetGallery()" class="text-cinnabar hover:underline font-medium">清除圖鑑紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗：機率與示範路線 -->
+  <div id="modal-prob" class="fixed inset-0 z-40 hidden items-center justify-center bg-ink/60 backdrop-blur-xs p-3 sm:p-6" onclick="backdropClose(event, 'modal-prob')">
+    <div class="scroll-frame rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden animate-card">
+      <div class="px-5 py-3.5 border-b border-pine bg-paper-dark/60 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="seal-stamp px-2 py-0.5 rounded text-xs">演算</span>
+          <h2 class="text-lg font-bold tracking-wider">即時窮舉機率與示範路線</h2>
+        </div>
+        <button onclick="closeModal('modal-prob')" class="text-ink-soft hover:text-cinnabar text-2xl leading-none px-1">&times;</button>
+      </div>
+      <div id="prob-content" class="p-4 sm:p-6 overflow-y-auto space-y-6 font-sans"></div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 一、完整 9 主線事件卡資料與標記說明
+     *************************************************************************/
+    const TAG_DESCRIPTIONS = {
+      '剛愎自用': '事件 1-A：矯殺上將軍宋義奪權，埋下軍中猜忌禍根。',
+      '君臣和衷': '事件 1-B：說服宋義進軍，暫保君臣和睦。',
+      '孤軍冒進': '事件 1-C：撇下宋義獨率本部救趙，諸侯觀望。',
+      '劉邦存活': '事件 2-A：鴻門宴心軟縱虎歸山（進入烏江自刎線必要條件）。',
+      '劉邦已亡': '事件 2-B：鴻門宴除掉劉邦（進入鐵腕西楚條件之一）。',
+      '劉邦軟禁': '事件 2-C：處決項伯並軟禁劉邦（進入鐵腕西楚條件之一）。',
+      '宗室寒心': '事件 2-C：帳前斬殺項伯，項氏宗室人人自危（影響事件 9-A 敘事）。',
+      '關中怨恨': '事件 3-A：殺子嬰、坑降卒、焚咸陽，盡失關中民心。',
+      '關中歸心': '事件 3-B：封存府庫、善待降卒與子嬰。',
+      '據有咸陽': '事件 3-C：廢子嬰留命自立（若事件 4 選 C 定都關中，額外謀略 +1）。',
+      '諸侯齊反': '事件 4-A：偏心分封並東歸彭城，點燃齊趙梁反叛烽火。',
+      '諸侯暫服': '事件 4-B：公平加封田榮、陳餘、彭越，減緩後方危機。',
+      '定都關中': '事件 4-C：據險扼守天下樞紐，漢軍難再東出爭衡。',
+      '天下共討之': '事件 5-A：暗殺義帝失天下大義，敵方取得討伐藉口。',
+      '奉義帝號令': '事件 5-B：尊奉義帝挾天子令諸侯。',
+      '還政於楚': '事件 5-C：歸還兵符削權（進入隱藏結局【倦鳥歸林】條件之一）。',
+      '韓信在敵營': '事件 6-A：不用韓信致使兵仙投敵（烏江自刎線必要條件）。',
+      '十面埋伏': '事件 6-A：韓信布下包圍網（阻斷烏江 B 選項渡江，且排除過烏江再起線）。',
+      '韓信在己方': '事件 6-B：破格拜韓信為大將，留住用兵奇才。',
+      '韓信已亡': '事件 6-C：先殺韓信以絕後患，永無十面埋伏之憂。',
+      '失去范增': '事件 7-A：逼走亞父范增（過烏江線必要條件，並增加 E10 田父欺騙風險）。',
+      '信任范增': '事件 7-B：君臣肝膽相照，反制陳平反間計。',
+      '鴻溝停戰': '事件 7-C：中分天下休戰（進入隱藏結局【倦鳥歸林】條件之一）。',
+      '成皋失守': '事件 8-A：曹咎不耐激將渡汜水敗亡，盡失成皋輜重。',
+      '外黃赦城': '事件 8-A/B：聽十三歲少年勸阻赦免外黃全城。',
+      '糧倉穩固': '事件 8-B/C：派良將或親守成皋，後方糧倉無虞。',
+      '怒坑外黃': '事件 8-C：屠城震懾梁地，反激天下死戰不降。',
+      '伏弩傷敵': '事件 9-A：未斬敵帥改以伏弩暗算，霸王氣概受損。',
+      '仁義招降': '事件 9-B：禮送太公／人質回營，以義招降。',
+      '暴怒決裂': '事件 9-C：烹殺人質孤身衝陣，徹底激怒敵營死鬥。',
+    };
+
+    const NEGATIVE_TAGS = new Set([
+      '剛愎自用', '孤軍冒進', '宗室寒心', '關中怨恨', '諸侯齊反',
+      '天下共討之', '韓信在敵營', '十面埋伏', '失去范增', '成皋失守',
+      '怒坑外黃', '伏弩傷敵', '暴怒決裂',
+    ]);
+
+    const EVENTS = [
+      {
+        id: 1,
+        stage: '第一階段',
+        title: '事件 1：宋義滯軍',
+        background: '秦軍圍攻鉅鹿，上將軍宋義駐兵安陽四十六日不進，欲待秦趙相鬥，楚軍士卒凍餒焦躁。',
+        options: [
+          {
+            key: 'A', label: '殺宋義奪權', isHistory: true,
+            delta: { w: 2, m: -1, s: -1 }, tags: ['剛愎自用'],
+            note: '雖促成破釜沉舟之勝，卻埋下剛愎不顧君命的禍根。',
+          },
+          {
+            key: 'B', label: '說服宋義進軍', isHistory: false,
+            delta: { w: 1, m: 1, s: 1 }, tags: ['君臣和衷'],
+            note: '以大局折衝而非刀兵相見，罕見展現項王克制一面。',
+          },
+          {
+            key: 'C', label: '撇下宋義，獨率本部救趙（不顧諸侯觀望）', isHistory: false,
+            delta: { w: 2, m: 0, s: -2 }, tags: ['孤軍冒進'],
+            note: '避開矯殺惡名，卻也令楚軍陷入孤立與紀律鬆散。',
+          },
+        ],
+      },
+      {
+        id: 2,
+        stage: '第一階段',
+        title: '事件 2：鴻門宴',
+        background: '劉邦先入關中，曹無傷密告其欲王關中。鴻門設宴，范增頻頻舉玉玦示意除去劉邦，項伯卻起舞以身翼蔽。',
+        options: [
+          {
+            key: 'A', label: '心軟放走劉邦', isHistory: true,
+            delta: { w: 0, m: 1, s: -2 }, tags: ['劉邦存活'],
+            note: '婦人之仁終成大患，縱虎歸山難再得此良機。',
+          },
+          {
+            key: 'B', label: '聽從范增，當場除掉劉邦', isHistory: false,
+            delta: { w: 1, m: -2, s: 1 }, tags: ['劉邦已亡'],
+            note: '斬草除根斷了最大勁敵，但背信殺降客之名震動天下。',
+          },
+          {
+            key: 'C', label: '發現項伯袒護，大義滅親處決項伯並軟禁劉邦', isHistory: false,
+            delta: { w: 0, m: -2, s: 2 }, tags: ['宗室寒心', '劉邦軟禁'],
+            note: '徹底斬斷內線奪回兵權，卻令項氏宗室人人自危。',
+          },
+        ],
+      },
+      {
+        id: 3,
+        stage: '第一階段',
+        title: '事件 3：秦軍降卒與咸陽',
+        background: '章邯等二十餘萬秦降卒心懷怨憤；入咸陽後，秦王子嬰素車白馬獻璽投降，府庫金帛堆積如山。',
+        options: [
+          {
+            key: 'A', label: '殺子嬰、坑降卒、燒宮室', isHistory: true,
+            delta: { w: 1, m: -1, s: 0 }, tags: ['關中怨恨'],
+            note: '咸陽大火三月不滅，新安坑卒令關中父老徹底絕望。',
+          },
+          {
+            key: 'B', label: '封存府庫、善待降卒', isHistory: false,
+            delta: { w: -1, m: 2, s: 0 }, tags: ['關中歸心'],
+            note: '寬仁安撫降兵與百姓，與敵方約法三章爭奪民心。',
+          },
+          {
+            key: 'C', label: '廢子嬰留命、不焚宮室，據關中自立為王', isHistory: false,
+            delta: { w: 1, m: -1, s: 1 }, tags: ['據有咸陽'],
+            note: '手握山河四塞之固，留得帝室餘脈以穩住關中士心。',
+          },
+        ],
+      },
+      {
+        id: 4,
+        stage: '第二階段',
+        title: '事件 4：戲下分封與棄關中',
+        background: '滅秦後分封十八路諸侯，諸將論功虎視眈眈；說者勸言「關中阻山河四塞，地肥饒，可都以霸」，然楚軍上下思歸。',
+        options: [
+          {
+            key: 'A', label: '偏心分封、烹殺諫者、東歸彭城', isHistory: true,
+            delta: { w: 0, m: -1, s: -1 }, tags: ['諸侯齊反'],
+            note: '富貴不歸如衣繡夜行，冷落田榮陳餘與彭越，點燃齊趙梁烽火。',
+          },
+          {
+            key: 'B', label: '公平加封田榮、陳餘、彭越', isHistory: false,
+            delta: { w: -1, m: 2, s: 1 }, tags: ['諸侯暫服'],
+            note: '雖分薄封地削弱軍威，卻大幅緩解後方四處反叛之患。',
+          },
+          {
+            key: 'C', label: '採納建言定都關中、厚封功臣', isHistory: false,
+            delta: { w: 0, m: 0, s: 2 }, tags: ['定都關中'],
+            synergy: { tag: '據有咸陽', extra: { w: 0, m: 0, s: 1 }, text: '連動「據有咸陽」：謀略額外 +1' },
+            note: '據險扼守天下樞紐，漢軍再無東出爭衡之地利。',
+          },
+        ],
+      },
+      {
+        id: 5,
+        stage: '第二階段',
+        title: '事件 5：義帝的處置',
+        background: '楚懷王曾約定先入關中者王之，如今天下大勢底定，尊為「義帝」卻成為名義共主，諸侯目光皆緊盯西楚霸王如何處置。',
+        options: [
+          {
+            key: 'A', label: '暗殺義帝', isHistory: true,
+            delta: { w: 0, m: -2, s: 0 }, tags: ['天下共討之'],
+            note: '失了天下大義，反替對手送出興義兵號召諸侯的最佳藉口。',
+          },
+          {
+            key: 'B', label: '尊奉義帝、挾天子以令諸侯', isHistory: false,
+            delta: { w: 0, m: 1, s: 1 }, tags: ['奉義帝號令'],
+            note: '名正言順掌控號令，讓反對者師出無名。',
+          },
+          {
+            key: 'C', label: '還政義帝、自削兵權', isHistory: false,
+            delta: { w: -2, m: 2, s: 0 }, tags: ['還政於楚'],
+            note: '甘於放下霸權交還兵符，換得天下喘息與生靈塗炭稍歇。',
+          },
+        ],
+      },
+      {
+        id: 6,
+        stage: '第三階段',
+        title: '事件 6：韓信的去留',
+        background: '執戟郎中韓信懷才不遇，屢次進言奇策。此人氣度沉靜、胸藏兵書，若不重用，恐生他變。',
+        options: [
+          {
+            key: 'A', label: '不用韓信', isHistory: true,
+            delta: { w: 0, m: 0, s: -1 }, tags: ['韓信在敵營', '十面埋伏'],
+            note: '兵仙投奔敵陣，日後明修棧道與北方包圍網將成為致命噩夢。',
+          },
+          {
+            key: 'B', label: '重用韓信為大將', isHistory: false,
+            delta: { w: 2, m: -1, s: 2 }, tags: ['韓信在己方'],
+            note: '破格拜將雖惹舊將微詞，卻把天下第一用兵之才牢牢留於帳下。',
+          },
+          {
+            key: 'C', label: '寧可我負人，先殺韓信以絕後患', isHistory: false,
+            delta: { w: 0, m: -1, s: 1 }, tags: ['韓信已亡'],
+            note: '雖永無十面埋伏之憂，卻也折損絕世良將、令天下賢士寒心。',
+          },
+        ],
+      },
+      {
+        id: 7,
+        stage: '第三階段',
+        title: '事件 7：陳平反間計（離間范增）',
+        background: '楚漢相持於滎陽，敵軍使者忽來拜訪，佯作驚訝「吾以為亞父使，乃項王使」，並換下太牢改進惡草具，令項王心中起疑。',
+        options: [
+          {
+            key: 'A', label: '懷疑並逼走范增', isHistory: true,
+            delta: { w: 0, m: 0, s: -2 }, tags: ['失去范增'],
+            note: '范增怒稱「天下事大定矣，君王自為之」，去國不久疽發背卒。',
+          },
+          {
+            key: 'B', label: '信任范增，反制陳平', isHistory: false,
+            delta: { w: 0, m: 1, s: 2 }, tags: ['信任范增'],
+            note: '君臣肝膽相照識破離間，敵陣計謀反遭將計就計。',
+          },
+          {
+            key: 'C', label: '趁勢提出「鴻溝和議」休戰息兵', isHistory: false,
+            delta: { w: -2, m: 2, s: 1 }, tags: ['鴻溝停戰'],
+            note: '不願再陷無休消耗，以鴻溝為界中分天下，換取和平休養。',
+          },
+        ],
+      },
+      {
+        id: 8,
+        stage: '第三階段',
+        title: '事件 8：成皋與外黃',
+        background: '彭越連番斷絕楚軍糧道，項王勢須東征平叛，臨行成皋重鎮誰人留守？行至外黃，該城久拒方降，眾將主張坑殺男子，一名十三歲少年跪前求見。',
+        options: [
+          {
+            key: 'A', label: '留曹咎守成皋、聽少年勸赦外黃全城', isHistory: true,
+            delta: { w: 1, m: 0, s: -1 }, tags: ['成皋失守', '外黃赦城'],
+            note: '外黃仁聲令睢陽以東爭下，奈何曹咎不耐激將，失成皋盡喪輜重。',
+          },
+          {
+            key: 'B', label: '赦外黃收心並改派良將固守成皋', isHistory: false,
+            delta: { w: 0, m: 2, s: 1 }, tags: ['外黃赦城', '糧倉穩固'],
+            note: '恩威並濟兼固後方糧倉，徹底斷絕敵軍趁虛抄後路之機。',
+          },
+          {
+            key: 'C', label: '怒坑外黃震懾梁地、親守成皋', isHistory: false,
+            delta: { w: 1, m: -2, s: 0 }, tags: ['怒坑外黃', '糧倉穩固'],
+            note: '糧倉雖穩無虞，但屠城惡名令梁地與天下守城軍民死戰不降。',
+          },
+        ],
+      },
+      {
+        id: 9,
+        stage: '第三階段',
+        title: '事件 9：廣武對峙',
+        background: '動態背景（依事件 2 結果即時改寫）',
+        options: [
+          {
+            key: 'A', label: '聽勸不殺人質、改以伏弩暗算敵帥', isHistory: true,
+            delta: { w: 0, m: 0, s: -1 }, tags: ['伏弩傷敵'],
+            note: '未能一舉定局，反失堂堂霸王氣概，軍心愈加浮動。',
+          },
+          {
+            key: 'B', label: '禮送太公／人質回營、以義招降', isHistory: false,
+            delta: { w: -1, m: 2, s: 1 }, tags: ['仁義招降'],
+            note: '仁厚姿態動搖漢營軍心，諸侯與百姓皆見西楚氣度。',
+          },
+          {
+            key: 'C', label: '暴怒烹殺太公／人質、孤身單挑衝陣', isHistory: false,
+            delta: { w: 2, m: -2, s: -1 }, tags: ['暴怒決裂'],
+            note: '狂怒洩憤雖振一時凶威，卻徹底激怒敵營死鬥到底。',
+          },
+        ],
+      },
+    ];
+
+    /*************************************************************************
+     * 二、七大結局定義與專屬敘事文案
+     *************************************************************************/
+    const ENDINGS = {
+      mutiny: {
+        id: 'mutiny',
+        priority: 1,
+        badge: '黑暗結局',
+        title: '眾叛親離，死於內亂',
+        seal: '內亂',
+        colorClass: 'text-cinnabar border-cinnabar bg-cinnabar/10',
+        condText: '嚴格模式中途民心 ≤ 0，或終局民心 ≤ 0',
+        story: '刀鋒斬盡降卒與舊友，猜忌寒了三軍將士與宗室之心。你甚至沒能等到垓下之戰的四面楚歌，便在彭城前線的深夜營帳中迎來了兵變。火把映紅帳幕，昔日曾隨你破釜沉舟的子弟如今持戟倒戈，霸王長嘯揮劍，卻再無人願為孤夫死戰。歷史未曾給予你戰死沙場的悲壯，只留下一段「暴興暴亡」的警世長嘆。',
+      },
+      hermit: {
+        id: 'hermit',
+        priority: 2,
+        badge: '隱藏結局',
+        title: '倦鳥歸林，歸隱山林',
+        seal: '歸隱',
+        colorClass: 'text-indigo border-indigo bg-indigo/10',
+        condText: '民心 ≥ 8 且 武力 ≤ 4 且（還政於楚 或 鴻溝停戰）',
+        story: '看盡關中焦土與兩軍骸骨，你終於放下執念。或是還政於義帝交出兵符，或是藉鴻溝和議劃界停戰，你在諸侯驚愕目光中卸下霸王戰甲，悄然牽著烏騅馬、攜著虞姬遠走吳越山水。從此廟堂之上少了一段血淚爭霸，煙雨江南卻多了一對相守白頭的眷侶，清風明月再無金戈鐵馬之擾。',
+      },
+      emperor: {
+        id: 'emperor',
+        priority: 3,
+        badge: '霸主結局',
+        title: '西楚帝業，一統天下',
+        seal: '帝業',
+        colorClass: 'text-amber-800 border-amber-700 bg-amber-600/10',
+        condText: '謀略 ≥ 7 且 民心 ≥ 6',
+        story: '你克服了歷史中那個剛愎自用、輕信反間的自己，既保有破釜沉舟的蓋世神勇，又學會了禮賢下士、收攏民心與長遠佈局。關中穩固、糧倉無虞，昔日足以覆滅楚軍的連環危局皆被你一一化解。天下諸侯再無爭衡之心，你不再僅稱「霸王」，而是定鼎登基，開創出一個武略兼備的統一王朝。',
+      },
+      tyrant: {
+        id: 'tyrant',
+        priority: 4,
+        badge: '冷酷結局',
+        title: '鐵腕西楚，短命獨夫',
+        seal: '獨夫',
+        colorClass: 'text-stone-800 border-stone-700 bg-stone-700/10',
+        condText: '謀略 ≥ 7 且 民心 1～5 且（劉邦已亡 或 劉邦軟禁）',
+        story: '你以絕情鐵腕與縝密算計翦除一切威脅，劉邦或亡或囚，天下再無人敢與你正面爭鋒。然而帳前斬叔、疑戮奇才的冷酷手段，亦讓朝野上下噤若寒蟬。這座以恐懼與血刃堆砌而成的帝國固然一時無兩，卻如高崖寒冰，終日在暗潮洶湧與四方怨聲中顯得格外孤獨而短促。',
+      },
+      wujiang_death: {
+        id: 'wujiang_death',
+        priority: 5,
+        badge: '真・史實結局',
+        title: '烏江自刎',
+        seal: '自刎',
+        colorClass: 'text-cinnabar-dark border-cinnabar-dark bg-cinnabar/10',
+        condText: '民心 ≤ 3 且 謀略 ≤ 3 且 劉邦存活 且 韓信在敵營（→ 進入 E10）',
+        story: '彭城之戰雖勝卻陷入兩線泥淖，終致兵敗垓下、四面楚歌。突圍至烏江邊，江水奔騰，亭長備舟催渡，你卻自覺無顏再見江東父老。你將心愛的烏騅馬贈予亭長，轉身步戰數百人，最終仰天長嘆「此天之亡我，非戰之罪也」，揮劍自刎於長江之畔，留下千古絕響。',
+        subStories: {
+          give_horse: '烏江風急，亭長撐舟苦勸：「江東雖小，地方千里，眾數十萬人，亦足王也。」你卻微笑搖頭，解下韁繩將追隨多年的烏騅馬贈予亭長：「吾騎此馬五歲，所當無敵，不忍殺之。」隨後步戰斬殺漢軍數百人，傷十餘處，終自知天命已盡，仰天長嘆「此天之亡我，非戰之罪也」，從容伏劍自刎。',
+          intercepted: '你決意聽從亭長勸說乘船渡江，欲返江東重整旗鼓。豈料韓信布下的「十面埋伏」早將江面封死，或因軍勢已頹武威難振，渡舟未離岸數丈便遭漢軍樓船弓弩齊發逼回灘頭。孤軍血戰退無可退，你終在火光與吶喊聲中長嘆天意，橫劍自刎於烏江之畔。',
+          swamp: '你試圖藉田父指路避開追兵，奈何民心已失、謀主早離，田父冷聲欺誑道：「左。」你策馬疾馳卻一頭陷進陰陵大澤泥淖之中，戰馬寸步難行，漢軍鐵騎隨後合圍。你在萬箭與亂戟中奮力死戰至最後一刻，悲憤自刎，終未能踏回江東故土。',
+        },
+      },
+      cross_river: {
+        id: 'cross_river',
+        priority: 6,
+        badge: '悲壯結局',
+        title: '衣錦還鄉，東山再起（過烏江）',
+        seal: '渡江',
+        colorClass: 'text-indigo border-indigo bg-indigo/10',
+        condText: '武力 ≥ 7 且 民心 ≤ 3 且 失去范增 且 無「十面埋伏」（→ 進入 E10）',
+        story: '失去亞父令你依舊在垓下慘敗，然而你未遭韓信的「十面埋伏」封死退路。抵至烏江邊，你壓下敗戰羞憤，聽從亭長勸說攜餘部乘船渡江，得以避開追兵安返江東。江東父老感念舊主歸來，紛紛重新聚攏。雖一時失卻中原，你仍割據東南整軍經武，與強漢隔江對峙，靜待捲土重來之機。',
+      },
+      stalemate: {
+        id: 'stalemate',
+        priority: 7,
+        badge: '保底結局',
+        title: '楚漢相持，兩分天下',
+        seal: '相持',
+        colorClass: 'text-bronze border-bronze bg-bronze/10',
+        condText: '以上六條皆未符合時觸發（或 E10 田父指路隱藏突圍）',
+        story: '經歷連番血戰與政治博弈，楚漢雙方始終勢均力敵，誰也無法徹底吞併對方。曠日廢時的拉鋸消耗令天下厭戰，兩國最終沿江山險要各自立界、休戰對峙。霸王未能登基稱帝，卻也沒有折戟烏江，歷史在你的抉擇中滑向了截然不同的「兩分天下」新格局。',
+      },
+    };
+
+    const ENDING_ORDER = ['mutiny', 'hermit', 'emperor', 'tyrant', 'wujiang_death', 'cross_river', 'stalemate'];
+
+    /**
+     * 七大示範路線
+     */
+    const DEMO_ROUTES = [
+      { id: 'wujiang_death', name: '烏江自刎（純史實）', code: 'A-A-A-A-A-A-A-A-A', desc: '全選史實，停在 E10 烏江終章' },
+      { id: 'cross_river', name: '過烏江再起', code: 'C-A-A-A-A-C-A-A-A', desc: '獨率救趙＋殺韓信，停在 E10' },
+      { id: 'emperor', name: '西楚帝業', code: 'A-B-B-B-B-B-B-B-A', desc: '謀略與民心兼備，登基稱帝' },
+      { id: 'hermit', name: '倦鳥歸林（隱藏）', code: 'B-A-A-A-C-A-C-B-B', desc: '還政＋鴻溝和議，歸隱山水' },
+      { id: 'mutiny', name: '眾叛親離', code: 'A-C-A-A-A-C-A-A-C', desc: '殺項伯＋殺韓信＋烹太公' },
+      { id: 'tyrant', name: '鐵腕西楚', code: 'A-C-C-B-B-C-A-A-B', desc: '據咸陽＋軟禁劉邦＋高謀低民' },
+      { id: 'stalemate', name: '楚漢相持', code: 'A-A-A-B-B-B-C-C-C', desc: '數值居中，形成兩分天下' },
+    ];
+
+    /*************************************************************************
+     * 三、遊戲狀態與數值計算核心（供遊玩與 3^9 窮舉共用）
+     *************************************************************************/
+    const STORAGE_KEY = 'chu_han_v2_endings';
+
+    let state = {
+      screen: 'title', // 'title' | 'playing' | 'wujiang' | 'ending'
+      step: 0, // 0 ~ 8
+      choices: [], // string[] e.g. ['A', 'B', ...]
+      pendingFeedback: null, // 剛選擇後的回饋資料
+      strictMode: false,
+      showPreview: true,
+      lastDeltas: null, // { w, m, s, ts }
+      wujiangChoice: null, // 'A' | 'B' | 'C'
+      wujiangResult: null, // { endingId, subStoryKey, checkText }
+      midMutinyStep: null, // number | null
+    };
+
+    function clamp10(v) {
+      return Math.max(0, Math.min(10, v));
+    }
+
+    /**
+     * 逐回合模擬執行 choices（如 ['A','B',...]），嚴格執行每回合 clamp [0,10] 與連動加成
+     */
+    function simulatePath(choicesArr, strictMode = false) {
+      let w = 5, m = 5, s = 5;
+      const tags = new Set();
+      const history = [];
+      let midMutiny = false;
+      let midMutinyStep = null;
+
+      for (let i = 0; i < choicesArr.length; i++) {
+        const key = choicesArr[i];
+        const ev = EVENTS[i];
+        if (!ev) break;
+        const opt = ev.options.find((o) => o.key === key);
+        if (!opt) break;
+
+        const applied = { w: opt.delta.w, m: opt.delta.m, s: opt.delta.s };
+        let synergyTriggered = false;
+
+        if (opt.synergy && tags.has(opt.synergy.tag)) {
+          applied.w += opt.synergy.extra.w;
+          applied.m += opt.synergy.extra.m;
+          applied.s += opt.synergy.extra.s;
+          synergyTriggered = true;
+        }
+
+        w = clamp10(w + applied.w);
+        m = clamp10(m + applied.m);
+        s = clamp10(s + applied.s);
+
+        opt.tags.forEach((t) => tags.add(t));
+
+        history.push({
+          eventId: ev.id,
+          eventTitle: ev.title,
+          key: opt.key,
+          label: opt.label,
+          applied,
+          synergyTriggered,
+          note: opt.note,
+          tagsAdded: opt.tags,
+          snapshot: { w, m, s },
+        });
+
+        if (strictMode && m <= 0 && !midMutiny) {
+          midMutiny = true;
+          midMutinyStep = ev.id;
+          break;
+        }
+      }
+
+      return { w, m, s, tags: Array.from(tags), tagSet: tags, history, midMutiny, midMutinyStep };
+    }
+
+    /**
+     * 依優先序 1 → 7 判定 9 題結束後的分支
+     */
+    function classifyAfterNine(sim, strictMode) {
+      const { w, m, s, tagSet, midMutiny } = sim;
+      if ((strictMode && midMutiny) || m <= 0) return 'mutiny';
+      if (m >= 8 && w <= 4 && (tagSet.has('還政於楚') || tagSet.has('鴻溝停戰'))) return 'hermit';
+      if (s >= 7 && m >= 6) return 'emperor';
+      if (s >= 7 && m >= 1 && m <= 5 && (tagSet.has('劉邦已亡') || tagSet.has('劉邦軟禁'))) return 'tyrant';
+      if (m <= 3 && s <= 3 && tagSet.has('劉邦存活') && tagSet.has('韓信在敵營')) return 'wujiang_death';
+      if (w >= 7 && m <= 3 && tagSet.has('失去范增') && !tagSet.has('十面埋伏')) return 'cross_river';
+      return 'stalemate';
+    }
+
+    /**
+     * 事件 10：烏江亭長勸渡 選項判定
+     */
+    function resolveWujiangChoice(sim, optKey) {
+      const hasAmbush = sim.tagSet.has('十面埋伏');
+      const lostFan = sim.tagSet.has('失去范增');
+
+      if (optKey === 'A') {
+        return {
+          endingId: 'wujiang_death',
+          subStoryKey: 'give_horse',
+          checkText: '選擇贈騅馬予亭長、步戰自刎 → 觸發【真・史實結局：烏江自刎】',
+        };
+      }
+      if (optKey === 'B') {
+        const pass = !hasAmbush && sim.w >= 7;
+        if (pass) {
+          return {
+            endingId: 'cross_river',
+            subStoryKey: null,
+            checkText: `渡江檢定通過（無「十面埋伏」✅ 且 武力 ${sim.w} ≥ 7 ✅）→ 觸發【衣錦還鄉，東山再起】`,
+          };
+        }
+        return {
+          endingId: 'wujiang_death',
+          subStoryKey: 'intercepted',
+          checkText: `渡江檢定未過（${hasAmbush ? '陷入「十面埋伏」❌' : '無十面埋伏 ✅'}，武力 ${sim.w} ${sim.w >= 7 ? '≥ 7 ✅' : '< 7 ❌'}）→ 江面遭攔截，強制收束【烏江自刎】`,
+        };
+      }
+      if (optKey === 'C') {
+        const pass = !lostFan || sim.m >= 3;
+        if (pass) {
+          return {
+            endingId: 'stalemate',
+            subStoryKey: null,
+            checkText: `田父隱藏檢定通過（${!lostFan ? '未失去范增 ✅' : '已失去范增 ❌'} 或 民心 ${sim.m} ${sim.m >= 3 ? '≥ 3 ✅' : '< 3 ❌'}）→ 避開大澤突圍，逆轉為【楚漢相持】`,
+          };
+        }
+        return {
+          endingId: 'wujiang_death',
+          subStoryKey: 'swamp',
+          checkText: `田父隱藏檢定未過（已失去范增 ❌ 且 民心 ${sim.m} < 3 ❌）→ 誤信田父陷大澤力戰而亡，收束【烏江自刎】`,
+        };
+      }
+      return { endingId: 'wujiang_death', subStoryKey: 'give_horse', checkText: '' };
+    }
+
+    /**
+     * 動態取得事件 9 的敘事文本（依據事件 2 劉邦與項伯狀態）
+     */
+    function getDynamicEventData(ev, tagSet) {
+      if (ev.id !== 9) return ev;
+      const liuAlive = tagSet.has('劉邦存活');
+      const uncleDead = tagSet.has('宗室寒心');
+
+      const bg = liuAlive
+        ? '隔廣武澗對峙劉邦，楚軍架起高俎脅烹太公，劉邦竟笑稱：「吾與若俱北面受命懷王，約為兄弟，吾翁即若翁；必欲烹而翁，則幸分我一桮羹。」'
+        : '劉邦已不在前線，你與漢軍新統帥及劉邦宗親隔廣武澗對峙，楚軍架起高俎以漢室人質脅降，敵軍陣前一時氣氛凝重。';
+
+      const optALabel = uncleDead
+        ? '聽諸將勸阻不烹人質、改以伏弩暗算敵將'
+        : '聽項伯勸不殺人質、改以伏弩暗算敵帥';
+
+      return {
+        ...ev,
+        background: bg,
+        options: ev.options.map((o) => (o.key === 'A' ? { ...o, label: optALabel } : o)),
+      };
+    }
+
+    /*************************************************************************
+     * 四、localStorage 圖鑑管理與通知
+     *************************************************************************/
+    function loadGallery() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveGalleryUnlock(endingId) {
+      try {
+        const data = loadGallery();
+        data[endingId] = (data[endingId] || 0) + 1;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+      updateGalleryBadge();
+    }
+
+    function updateGalleryBadge() {
+      const data = loadGallery();
+      const count = ENDING_ORDER.filter((id) => (data[id] || 0) > 0).length;
+      const el = document.getElementById('gallery-count-badge');
+      if (el) el.textContent = `${count}/7`;
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      div.className = 'bg-ink text-paper-light text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg border border-bronze/70 animate-card';
+      div.textContent = msg;
+      c.appendChild(div);
+      setTimeout(() => {
+        div.style.transition = 'opacity 0.3s ease';
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 300);
+      }, 2400);
+    }
+
+    /*************************************************************************
+     * 五、遊戲操作控制
+     *************************************************************************/
+    function syncHeaderControls() {
+      const dotS = document.getElementById('dot-strict');
+      const labS = document.getElementById('label-strict');
+      if (state.strictMode) {
+        dotS.className = 'w-2 h-2 rounded-full bg-cinnabar';
+        labS.textContent = '嚴格內亂';
+      } else {
+        dotS.className = 'w-2 h-2 rounded-full bg-indigo';
+        labS.textContent = '標準結算';
+      }
+
+      const dotP = document.getElementById('dot-preview');
+      const labP = document.getElementById('label-preview');
+      if (state.showPreview) {
+        dotP.className = 'w-2 h-2 rounded-full bg-cinnabar';
+        labP.textContent = '顯示預覽';
+      } else {
+        dotP.className = 'w-2 h-2 rounded-full bg-ink-soft/40';
+        labP.textContent = '盲選模式';
+      }
+      updateGalleryBadge();
+    }
+
+    function toggleStrictMode() {
+      state.strictMode = !state.strictMode;
+      syncHeaderControls();
+      showToast(state.strictMode ? '已切換為「嚴格內亂」：中途民心歸 0 立即兵變' : '已切換為「標準結算」：完整走完 9 題再結算');
+      render();
+    }
+
+    function togglePreviewMode() {
+      state.showPreview = !state.showPreview;
+      syncHeaderControls();
+      showToast(state.showPreview ? '已開啟數值與標記預覽' : '已進入盲選沉浸模式');
+      render();
+    }
+
+    function goToTitle() {
+      state.screen = 'title';
+      render();
+    }
+
+    function startNewGame() {
+      state.screen = 'playing';
+      state.step = 0;
+      state.choices = [];
+      state.pendingFeedback = null;
+      state.lastDeltas = null;
+      state.wujiangChoice = null;
+      state.wujiangResult = null;
+      state.midMutinyStep = null;
+      render();
+    }
+
+    function chooseOption(optKey) {
+      const prevSim = simulatePath(state.choices, state.strictMode);
+      const ev = getDynamicEventData(EVENTS[state.step], prevSim.tagSet);
+      const opt = ev.options.find((o) => o.key === optKey);
+      if (!opt) return;
+
+      state.choices = state.choices.slice(0, state.step);
+      state.choices.push(optKey);
+
+      const newSim = simulatePath(state.choices, state.strictMode);
+      const lastEntry = newSim.history[newSim.history.length - 1];
+
+      state.lastDeltas = { ...lastEntry.applied, ts: Date.now() };
+      state.pendingFeedback = {
+        ev,
+        opt,
+        entry: lastEntry,
+        midMutiny: newSim.midMutiny,
+      };
+      render();
+    }
+
+    function proceedNext() {
+      if (!state.pendingFeedback) return;
+      const { midMutiny, ev } = state.pendingFeedback;
+      state.pendingFeedback = null;
+
+      if (midMutiny) {
+        state.midMutinyStep = ev.id;
+        state.screen = 'ending';
+        saveGalleryUnlock('mutiny');
+        render();
+        return;
+      }
+
+      if (state.step < EVENTS.length - 1) {
+        state.step += 1;
+        render();
+      } else {
+        const sim = simulatePath(state.choices, state.strictMode);
+        const branch = classifyAfterNine(sim, state.strictMode);
+        if (branch === 'wujiang_death' || branch === 'cross_river') {
+          state.screen = 'wujiang';
+          render();
+        } else {
+          state.screen = 'ending';
+          saveGalleryUnlock(branch);
+          render();
+        }
+      }
+    }
+
+    function chooseWujiang(optKey) {
+      const sim = simulatePath(state.choices, state.strictMode);
+      state.wujiangChoice = optKey;
+      state.wujiangResult = resolveWujiangChoice(sim, optKey);
+      state.screen = 'ending';
+      saveGalleryUnlock(state.wujiangResult.endingId);
+      render();
+    }
+
+    function undoLastChoice() {
+      if (state.pendingFeedback) {
+        state.choices.pop();
+        state.pendingFeedback = null;
+        state.lastDeltas = null;
+        render();
+        return;
+      }
+      if (state.screen === 'wujiang') {
+        state.choices.pop();
+        state.step = EVENTS.length - 1;
+        state.screen = 'playing';
+        state.lastDeltas = null;
+        render();
+        return;
+      }
+      if (state.screen === 'ending') {
+        if (state.wujiangResult) {
+          state.wujiangChoice = null;
+          state.wujiangResult = null;
+          state.screen = 'wujiang';
+          render();
+          return;
+        }
+        if (state.choices.length > 0) {
+          state.choices.pop();
+          state.step = state.choices.length;
+          state.midMutinyStep = null;
+          state.screen = 'playing';
+          state.lastDeltas = null;
+          render();
+        }
+        return;
+      }
+      if (state.choices.length > 0) {
+        state.choices.pop();
+        state.step = state.choices.length;
+        state.lastDeltas = null;
+        render();
+      }
+    }
+
+    function jumpToStep(targetIndex) {
+      if (targetIndex < 0 || targetIndex >= EVENTS.length) return;
+      state.choices = state.choices.slice(0, targetIndex);
+      state.step = targetIndex;
+      state.pendingFeedback = null;
+      state.wujiangChoice = null;
+      state.wujiangResult = null;
+      state.midMutinyStep = null;
+      state.lastDeltas = null;
+      state.screen = 'playing';
+      render();
+    }
+
+    function loadDemoRoute(code) {
+      const arr = code.split('-').map((s) => s.trim().toUpperCase()).filter(Boolean);
+      closeModal('modal-prob');
+      state.choices = arr.slice(0, 9);
+      state.pendingFeedback = null;
+      state.wujiangChoice = null;
+      state.wujiangResult = null;
+      state.lastDeltas = null;
+
+      const sim = simulatePath(state.choices, state.strictMode);
+      if (sim.midMutiny) {
+        state.midMutinyStep = sim.midMutinyStep;
+        state.screen = 'ending';
+        saveGalleryUnlock('mutiny');
+        showToast(`已載入示範路線（第 ${sim.midMutinyStep} 題觸發嚴格內亂）`);
+        render();
+        return;
+      }
+
+      const branch = classifyAfterNine(sim, state.strictMode);
+      state.midMutinyStep = null;
+      if (branch === 'wujiang_death' || branch === 'cross_river') {
+        state.screen = 'wujiang';
+        showToast('已載入示範路線，請親手抉擇「烏江亭長勸渡」！');
+      } else {
+        state.screen = 'ending';
+        saveGalleryUnlock(branch);
+        showToast(`已載入示範路線並結算結局：${ENDINGS[branch].title}`);
+      }
+      render();
+    }
+
+    // 支援 Enter 快捷鍵前進下一事件
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && state.screen === 'playing' && state.pendingFeedback) {
+        e.preventDefault();
+        proceedNext();
+      }
+    });
+
+    /*************************************************************************
+     * 六、UI 元件渲染函式
+     *************************************************************************/
+    function formatDeltaHtml(d) {
+      const items = [
+        ['w', '武力'],
+        ['m', '民心'],
+        ['s', '謀略'],
+      ];
+      return items
+        .map(([k, name]) => {
+          const v = d[k];
+          if (v > 0) return `<span class="text-indigo font-bold">${name} +${v}</span>`;
+          if (v < 0) return `<span class="text-cinnabar font-bold">${name} ${v}</span>`;
+          return `<span class="text-ink-soft/65">${name} 0</span>`;
+        })
+        .join('<span class="mx-1.5 text-pine">·</span>');
+    }
+
+    function renderStatMeter(label, key, val, isDark = false) {
+      const pct = (val / 10) * 100;
+      const danger = key === 'm' && val <= 2;
+      let barCls = key === 'w' ? 'bg-cinnabar' : key === 'm' ? 'bg-indigo' : 'bg-bronze';
+      if (danger) barCls = 'bg-cinnabar animate-pulse';
+
+      let floatHtml = '';
+      if (state.lastDeltas && Date.now() - state.lastDeltas.ts < 1400) {
+        const dv = state.lastDeltas[key];
+        if (dv !== 0) {
+          floatHtml = `<span class="float-delta text-sm ${dv > 0 ? 'text-indigo' : 'text-cinnabar'}">${dv > 0 ? '+' : ''}${dv}</span>`;
+        }
+      }
+
+      const cardCls = isDark
+        ? 'bg-wujiang-soft/90 border-bronze/50 text-paper'
+        : danger
+        ? 'bg-cinnabar/10 border-cinnabar text-ink'
+        : 'bg-paper-light border-pine text-ink';
+
+      return `
+        <div class="relative rounded-xl border px-3 py-2.5 ${cardCls}">
+          ${floatHtml}
+          <div class="flex items-center justify-between mb-1.5 font-sans">
+            <span class="text-xs font-bold tracking-wider ${danger && !isDark ? 'text-cinnabar' : ''}">
+              ${label}${danger ? ' ⚠' : ''}
+            </span>
+            <span class="text-sm font-black">${val}<span class="text-[11px] font-normal opacity-60">/10</span></span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden ${isDark ? 'bg-black/40' : 'bg-paper-dark'}">
+            <div class="h-full ${barCls} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTagsStrip(tags, isDark = false) {
+      if (!tags.length) {
+        return `<div class="text-xs font-sans ${isDark ? 'text-paper/60' : 'text-ink-soft/75'}">目前標記：尚未取得任何標記</div>`;
+      }
+      const chips = tags
+        .map((t) => {
+          const bad = NEGATIVE_TAGS.has(t);
+          const desc = TAG_DESCRIPTIONS[t] || t;
+          const cls = isDark
+            ? bad
+              ? 'border-cinnabar/80 bg-cinnabar/25 text-paper'
+              : 'border-bronze-light/70 bg-bronze/25 text-paper'
+            : bad
+            ? 'border-cinnabar/45 bg-cinnabar/10 text-cinnabar'
+            : 'border-indigo/45 bg-indigo/10 text-indigo';
+          return `<span class="px-2 py-0.5 rounded border text-[11px] font-sans font-bold cursor-help ${cls}" title="${desc}" onclick="showToast('【${t}】${desc}')">${t}</span>`;
+        })
+        .join('');
+      return `<div class="flex flex-wrap items-center gap-1.5 font-sans"><span class="text-xs font-bold ${isDark ? 'text-bronze-light' : 'text-bronze'} mr-1">已獲標記：</span>${chips}</div>`;
+    }
+
+    function renderTimeline(sim) {
+      const itemsHtml = EVENTS.map((ev, idx) => {
+        const h = sim.history[idx];
+        const isCurrent = state.screen === 'playing' && idx === state.step && !state.pendingFeedback;
+        const canJump = Boolean(h) || (idx < state.choices.length);
+
+        let cls = 'border-pine/60 bg-paper-light/60 text-ink-soft/65';
+        if (isCurrent) cls = 'border-cinnabar bg-cinnabar/10 text-cinnabar font-bold ring-1 ring-cinnabar/35';
+        else if (h) cls = 'border-bronze/60 bg-paper-dark/65 text-ink hover:border-cinnabar cursor-pointer';
+
+        return `
+          <button ${canJump ? `onclick="jumpToStep(${idx})"` : 'disabled'}
+            class="w-full text-left px-2.5 py-2 rounded-lg border text-xs transition flex flex-col gap-0.5 ${cls}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="truncate font-semibold">${ev.id}. ${ev.title.replace(/^事件 \d+：/, '')}</span>
+              ${
+                h
+                  ? `<span class="shrink-0 w-4 h-4 rounded-full bg-bronze text-paper-light text-[10px] font-sans font-bold flex items-center justify-center">${h.key}</span>`
+                  : isCurrent
+                  ? `<span class="text-[10px]">●</span>`
+                  : ''
+              }
+            </div>
+            ${
+              h
+                ? `<div class="text-[10px] font-sans text-ink-soft/85 truncate">武${h.snapshot.w} 民${h.snapshot.m} 謀${h.snapshot.s}</div>`
+                : ''
+            }
+          </button>
+        `;
+      }).join('');
+
+      const wujiangDone = state.wujiangResult !== null;
+      const isWujiangNow = state.screen === 'wujiang';
+      const e10Badge = isWujiangNow || wujiangDone
+        ? `<div class="px-2.5 py-2 rounded-lg border text-xs font-bold ${isWujiangNow ? 'border-cinnabar bg-wujiang text-paper' : 'border-bronze bg-wujiang/85 text-paper'}">
+            終章：烏江亭長勸渡 ${wujiangDone ? `(${state.wujiangChoice})` : '●'}
+          </div>`
+        : '';
+
+      return `
+        <aside class="scroll-frame rounded-2xl p-3.5 lg:w-60 shrink-0 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between border-b border-pine pb-2">
+            <h3 class="text-sm font-bold tracking-wider">命運時間軸</h3>
+            <span class="text-[10px] font-sans text-ink-soft">點擊可回溯</span>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
+            ${itemsHtml}
+          </div>
+          ${e10Badge}
+          <div class="pt-2 border-t border-pine flex flex-col gap-1.5 font-sans">
+            <button onclick="undoLastChoice()" ${state.choices.length === 0 ? 'disabled' : ''}
+              class="w-full py-2 px-3 rounded-lg border border-pine bg-paper hover:bg-paper-dark disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold transition">
+              ↩ 重選上一題
+            </button>
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderTitleScreen() {
+      const data = loadGallery();
+      const unlocked = ENDING_ORDER.filter((id) => (data[id] || 0) > 0).length;
+
+      return `
+        <div class="flex-1 flex items-center justify-center py-4 sm:py-8">
+          <div class="scroll-frame rounded-2xl max-w-2xl w-full p-6 sm:p-10 text-center animate-card">
+            <div class="inline-flex seal-stamp px-3 py-1 rounded text-xs mb-4 animate-stamp">《史記・項羽本紀》改編</div>
+            <h2 class="text-3xl sm:text-5xl font-black tracking-[0.22em] text-ink mb-2">楚漢棋局</h2>
+            <p class="text-lg sm:text-2xl font-bold tracking-[0.3em] text-cinnabar mb-5">霸王抉擇</p>
+            <p class="text-sm sm:text-base text-ink-soft leading-loose max-w-xl mx-auto mb-7">
+              從安陽滯軍、鴻門設宴、戲下分封，直到廣武對峙與烏江風急。<br class="hidden sm:inline" />
+              九張歷史關鍵事件卡與敗局專屬終章，每回合即時鎖定 <strong class="text-ink font-sans">[0, 10]</strong>。<br class="hidden sm:inline" />
+              七種命運結局，等你親手改寫！
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+              <button onclick="startNewGame()"
+                class="seal-solid px-8 py-3.5 rounded-xl text-base sm:text-lg font-bold shadow-lg hover:bg-cinnabar-dark transition cursor-pointer">
+                啟程・逐鹿中原
+              </button>
+              <button onclick="openProbModal()"
+                class="px-5 py-3.5 rounded-xl border border-bronze bg-paper-light hover:bg-paper-dark text-sm sm:text-base font-bold text-ink transition">
+                機率與示範路線
+              </button>
+              <button onclick="openGalleryModal()"
+                class="px-5 py-3.5 rounded-xl border border-pine bg-paper-light hover:bg-paper-dark text-sm sm:text-base font-bold text-ink transition">
+                結局圖鑑 (${unlocked}/7)
+              </button>
+            </div>
+
+            <p class="text-xs font-sans text-ink-soft/80">
+              目前設定：<strong>${state.strictMode ? '嚴格內亂' : '標準結算'}</strong> ｜ <strong>${state.showPreview ? '顯示數值預覽' : '盲選沉浸模式'}</strong>（隨時可在右上角切換）
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlayingScreen() {
+      const sim = simulatePath(state.choices, state.strictMode);
+      const ev = getDynamicEventData(EVENTS[state.step], sim.tagSet);
+
+      let cardHtml = '';
+      if (state.pendingFeedback) {
+        const fb = state.pendingFeedback;
+        cardHtml = `
+          <div class="scroll-frame rounded-2xl p-5 sm:p-8 animate-card">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-pine">
+              <div>
+                <div class="text-xs font-sans font-bold text-bronze mb-1">${fb.ev.stage}・事件 ${fb.ev.id} / 9</div>
+                <h2 class="text-xl sm:text-2xl font-black text-ink">${fb.ev.title}</h2>
+              </div>
+              <span class="seal-stamp px-2.5 py-1 rounded text-xs animate-stamp">已選 ${fb.opt.key}</span>
+            </div>
+
+            <div class="bg-paper border-l-4 border-cinnabar rounded-r-xl p-4 mb-4">
+              <div class="text-base sm:text-lg font-bold text-cinnabar mb-1.5">
+                ${fb.opt.key}. ${fb.opt.label}
+                ${fb.opt.isHistory ? `<span class="ml-2 text-[11px] font-sans px-1.5 py-0.5 rounded bg-bronze/20 text-bronze">史實</span>` : ''}
+              </div>
+              <p class="text-sm sm:text-base text-ink leading-relaxed">
+                <span class="font-bold text-bronze mr-1">史官批註：</span>${fb.opt.note}
+              </p>
+            </div>
+
+            ${
+              fb.entry.synergyTriggered
+                ? `<div class="mb-4 px-3.5 py-2.5 rounded-xl bg-amber-600/15 border border-bronze text-amber-900 text-xs sm:text-sm font-sans font-bold">
+                    ✨ 連動加成觸發！已持有「據有咸陽」，本次「定都關中」額外獲得 謀略 +1！
+                  </div>`
+                : ''
+            }
+
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-sans bg-paper-light border border-pine rounded-xl p-3.5 mb-5">
+              <div><span class="font-bold text-bronze mr-2">套用變化：</span>${formatDeltaHtml(fb.entry.applied)}</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-bronze">新增標記：</span>
+                ${fb.entry.tagsAdded.map((t) => `<span class="px-2 py-0.5 rounded border border-cinnabar/40 bg-cinnabar/10 text-cinnabar text-xs font-bold">${t}</span>`).join('')}
+              </div>
+            </div>
+
+            ${
+              fb.midMutiny
+                ? `<div class="mb-5 p-3.5 rounded-xl bg-cinnabar/15 border border-cinnabar text-cinnabar text-sm font-sans font-bold">
+                    ⚠ 嚴格內亂觸發：本回合結算後民心已歸 0，楚軍營中發生兵變，立即結束！
+                  </div>`
+                : ''
+            }
+
+            <div class="flex flex-wrap items-center justify-between gap-3 font-sans">
+              <button onclick="undoLastChoice()" class="px-4 py-2.5 rounded-xl border border-pine bg-paper hover:bg-paper-dark text-sm font-bold transition">
+                ↩ 重選此題
+              </button>
+              <button onclick="proceedNext()" class="seal-solid px-6 py-2.5 rounded-xl text-sm sm:text-base font-bold hover:bg-cinnabar-dark transition cursor-pointer">
+                ${
+                  fb.midMutiny
+                    ? '直面兵變終局 →'
+                    : state.step < EVENTS.length - 1
+                    ? '進入下一事件 (Enter) →'
+                    : '進入最終命運結算 (Enter) →'
+                }
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        const optsHtml = ev.options
+          .map((opt) => {
+            const hasSyn = opt.synergy && sim.tagSet.has(opt.synergy.tag);
+            const previewHtml = state.showPreview
+              ? `
+                <div class="mt-2 pt-2 border-t border-pine/50 flex flex-wrap items-center justify-between gap-2 text-xs font-sans">
+                  <div>
+                    ${formatDeltaHtml(opt.delta)}
+                    ${hasSyn ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-amber-600/20 text-amber-900 font-bold text-[11px]">✨ ${opt.synergy.text}</span>` : ''}
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    ${opt.tags.map((t) => `<span class="px-1.5 py-0.5 rounded bg-paper-dark border border-pine text-ink-soft text-[10px]">+${t}</span>`).join('')}
+                  </div>
+                </div>
+              `
+              : '';
+            const hBadge = state.showPreview && opt.isHistory
+              ? `<span class="ml-2 text-[11px] font-sans px-1.5 py-0.5 rounded bg-bronze/15 border border-bronze/40 text-bronze">史實</span>`
+              : '';
+            return `
+              <button onclick="chooseOption('${opt.key}')"
+                class="choice-btn w-full text-left rounded-xl border border-pine bg-paper-light p-4 cursor-pointer">
+                <div class="flex items-start gap-3">
+                  <span class="seal-stamp w-8 h-8 rounded-lg text-sm shrink-0 mt-0.5">${opt.key}</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-base sm:text-lg font-bold text-ink leading-snug flex flex-wrap items-center">
+                      <span>${opt.label}</span>${hBadge}
+                    </div>
+                    ${previewHtml}
+                  </div>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+
+        cardHtml = `
+          <div class="scroll-frame rounded-2xl p-5 sm:p-8 animate-card">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-4 pb-3 border-b border-pine">
+              <div>
+                <div class="text-xs font-sans font-bold text-bronze tracking-wider mb-1">${ev.stage}・事件 ${ev.id} / 9</div>
+                <h2 class="text-xl sm:text-2xl font-black text-ink">${ev.title}</h2>
+              </div>
+              <span class="text-xs font-sans font-bold px-2.5 py-1 rounded-full bg-paper-dark border border-pine text-ink">
+                第 ${ev.id} 幕
+              </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-ink leading-loose mb-5 bg-paper border border-pine/70 rounded-xl p-4">
+              ${ev.background}
+            </p>
+
+            <div class="space-y-3">${optsHtml}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex flex-col lg:flex-row gap-4 flex-1">
+          ${renderTimeline(sim)}
+          <div class="flex-1 flex flex-col min-w-0 gap-3">
+            <div class="grid grid-cols-3 gap-2.5">
+              ${renderStatMeter('武力', 'w', sim.w)}
+              ${renderStatMeter('民心', 'm', sim.m)}
+              ${renderStatMeter('謀略', 's', sim.s)}
+            </div>
+            <div class="px-1">${renderTagsStrip(sim.tags)}</div>
+            ${cardHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 敗局專屬終章：事件 10（烏江亭長勸渡）深墨悲壯畫面
+     */
+    function renderWujiangScreen() {
+      const sim = simulatePath(state.choices, state.strictMode);
+      const hasAmbush = sim.tagSet.has('十面埋伏');
+      const lostFan = sim.tagSet.has('失去范增');
+      const canPassB = !hasAmbush && sim.w >= 7;
+      const canPassC = !lostFan || sim.m >= 3;
+
+      return `
+        <div class="flex flex-col lg:flex-row gap-4 flex-1">
+          ${renderTimeline(sim)}
+          <div class="flex-1 flex flex-col gap-3 min-w-0">
+            <div class="wujiang-frame rounded-2xl p-5 sm:p-8 animate-card">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-4 pb-4 border-b border-bronze/40">
+                <div>
+                  <div class="text-xs font-sans font-bold text-bronze-light tracking-widest mb-1">敗局專屬終章・事件 10</div>
+                  <h2 class="text-2xl sm:text-3xl font-black tracking-widest text-paper">烏江亭長勸渡</h2>
+                </div>
+                <span class="seal-wujiang px-3 py-1.5 rounded text-sm animate-stamp">終章</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5 mb-4">
+                ${renderStatMeter('武力', 'w', sim.w, true)}
+                ${renderStatMeter('民心', 'm', sim.m, true)}
+                ${renderStatMeter('謀略', 's', sim.s, true)}
+              </div>
+              <div class="mb-5">${renderTagsStrip(sim.tags, true)}</div>
+
+              <p class="text-sm sm:text-base text-paper/90 leading-loose mb-5 bg-black/25 border border-bronze/30 rounded-xl p-4">
+                垓下一戰，四面楚歌。你突圍奔至烏江江畔，江風凜冽，唯有烏江亭長撐舟待渡，焦急勸道：
+                「江東雖小，地方千里，眾數十萬人，亦足王也。願大王急渡！」<br />
+                這最後一步，你將如何抉擇？
+              </p>
+
+              <!-- 關鍵檢定狀態提示 -->
+              <div class="mb-5 p-3.5 rounded-xl bg-black/30 border border-bronze/40 text-xs font-sans space-y-1.5">
+                <div class="font-bold text-bronze-light mb-1">當前烏江終章檢定條件：</div>
+                <div>• <strong>B 渡江檢定</strong>（無「十面埋伏」且 武力 ≥ 7）：
+                  ${!hasAmbush ? '無十面埋伏 ✅' : '陷於十面埋伏 ❌'} ｜ 武力 ${sim.w} ${sim.w >= 7 ? '≥ 7 ✅' : '< 7 ❌'}
+                  → <span class="font-bold ${canPassB ? 'text-emerald-400' : 'text-red-400'}">${canPassB ? '可順利渡江' : '渡江將遭攔截'}</span>
+                </div>
+                <div>• <strong>C 田父隱藏檢定</strong>（未「失去范增」或 民心 ≥ 3）：
+                  ${!lostFan ? '未失去范增 ✅' : '已失去范增 ❌'} ｜ 民心 ${sim.m} ${sim.m >= 3 ? '≥ 3 ✅' : '< 3 ❌'}
+                  → <span class="font-bold ${canPassC ? 'text-emerald-400' : 'text-red-400'}">${canPassC ? '田父指路突圍' : '恐陷大澤力戰'}</span>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <button onclick="chooseWujiang('A')" class="choice-btn-dark w-full text-left rounded-xl border border-bronze/50 bg-wujiang-soft p-4 cursor-pointer">
+                  <div class="flex items-start gap-3">
+                    <span class="seal-wujiang w-8 h-8 rounded-lg text-sm shrink-0">A</span>
+                    <div>
+                      <div class="text-base sm:text-lg font-bold text-paper">贈騅馬予亭長，步戰自刎</div>
+                      <div class="text-xs font-sans text-paper/70 mt-1">→ 觸發【真・史實結局：烏江自刎】</div>
+                    </div>
+                  </div>
+                </button>
+
+                <button onclick="chooseWujiang('B')" class="choice-btn-dark w-full text-left rounded-xl border border-bronze/50 bg-wujiang-soft p-4 cursor-pointer">
+                  <div class="flex items-start gap-3">
+                    <span class="seal-wujiang w-8 h-8 rounded-lg text-sm shrink-0">B</span>
+                    <div>
+                      <div class="text-base sm:text-lg font-bold text-paper">聽從亭長勸說，乘船渡江</div>
+                      <div class="text-xs font-sans text-paper/70 mt-1">→ 檢定通過則【衣錦還鄉，東山再起】，未通過則遭攔截【烏江自刎】</div>
+                    </div>
+                  </div>
+                </button>
+
+                <button onclick="chooseWujiang('C')" class="choice-btn-dark w-full text-left rounded-xl border border-bronze/50 bg-wujiang-soft p-4 cursor-pointer">
+                  <div class="flex items-start gap-3">
+                    <span class="seal-wujiang w-8 h-8 rounded-lg text-sm shrink-0">C</span>
+                    <div>
+                      <div class="text-base sm:text-lg font-bold text-paper">陰陵迷道？探詢田父突圍（隱藏檢定）</div>
+                      <div class="text-xs font-sans text-paper/70 mt-1">→ 檢定通過逆轉為【楚漢相持，兩分天下】，未通過則陷大澤力戰而亡</div>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 終局結算頁面 + 除錯驗算板 + 複製報告
+     */
+    function renderEndingScreen() {
+      const sim = simulatePath(state.choices, state.strictMode);
+      const branch = classifyAfterNine(sim, state.strictMode);
+      const finalEndingId = state.wujiangResult ? state.wujiangResult.endingId : branch;
+      const ending = ENDINGS[finalEndingId];
+
+      let storyText = ending.story;
+      if (finalEndingId === 'wujiang_death' && state.wujiangResult?.subStoryKey) {
+        storyText = ending.subStories[state.wujiangResult.subStoryKey] || ending.story;
+      }
+
+      // 除錯驗算板（逐條檢驗優先序 1 → 7 子條件）
+      const checkRows = [
+        {
+          p: 1, id: 'mutiny', name: '【黑暗】眾叛親離，死於內亂',
+          subs: [
+            { label: '嚴格中途歸0', ok: state.strictMode && sim.midMutiny },
+            { label: `終局民心 ${sim.m} ≤ 0`, ok: sim.m <= 0 },
+          ],
+          hit: branch === 'mutiny',
+        },
+        {
+          p: 2, id: 'hermit', name: '【隱藏】倦鳥歸林，歸隱山林',
+          subs: [
+            { label: `民心 ${sim.m} ≥ 8`, ok: sim.m >= 8 },
+            { label: `武力 ${sim.w} ≤ 4`, ok: sim.w <= 4 },
+            { label: '含「還政於楚」或「鴻溝停戰」', ok: sim.tagSet.has('還政於楚') || sim.tagSet.has('鴻溝停戰') },
+          ],
+          hit: branch === 'hermit',
+        },
+        {
+          p: 3, id: 'emperor', name: '【霸主】西楚帝業，一統天下',
+          subs: [
+            { label: `謀略 ${sim.s} ≥ 7`, ok: sim.s >= 7 },
+            { label: `民心 ${sim.m} ≥ 6`, ok: sim.m >= 6 },
+          ],
+          hit: branch === 'emperor',
+        },
+        {
+          p: 4, id: 'tyrant', name: '【冷酷】鐵腕西楚，短命獨夫',
+          subs: [
+            { label: `謀略 ${sim.s} ≥ 7`, ok: sim.s >= 7 },
+            { label: `民心 ${sim.m} 介於 1～5`, ok: sim.m >= 1 && sim.m <= 5 },
+            { label: '含「劉邦已亡」或「劉邦軟禁」', ok: sim.tagSet.has('劉邦已亡') || sim.tagSet.has('劉邦軟禁') },
+          ],
+          hit: branch === 'tyrant',
+        },
+        {
+          p: 5, id: 'wujiang_death', name: '【烏江自刎線】（→ E10）',
+          subs: [
+            { label: `民心 ${sim.m} ≤ 3`, ok: sim.m <= 3 },
+            { label: `謀略 ${sim.s} ≤ 3`, ok: sim.s <= 3 },
+            { label: '含「劉邦存活」', ok: sim.tagSet.has('劉邦存活') },
+            { label: '含「韓信在敵營」', ok: sim.tagSet.has('韓信在敵營') },
+          ],
+          hit: branch === 'wujiang_death',
+        },
+        {
+          p: 6, id: 'cross_river', name: '【過烏江再起線】（→ E10）',
+          subs: [
+            { label: `武力 ${sim.w} ≥ 7`, ok: sim.w >= 7 },
+            { label: `民心 ${sim.m} ≤ 3`, ok: sim.m <= 3 },
+            { label: '含「失去范增」', ok: sim.tagSet.has('失去范增') },
+            { label: '無「十面埋伏」', ok: !sim.tagSet.has('十面埋伏') },
+          ],
+          hit: branch === 'cross_river',
+        },
+        {
+          p: 7, id: 'stalemate', name: '【保底】楚漢相持，兩分天下',
+          subs: [{ label: '前 6 條皆未命中', ok: branch === 'stalemate' }],
+          hit: branch === 'stalemate',
+        },
+      ];
+
+      const verifyHtml = checkRows
+        .map((r) => {
+          const subsHtml = r.subs
+            .map((s) => `<span class="inline-flex items-center gap-1 mr-2.5 text-[11px] font-sans ${s.ok ? 'text-indigo font-bold' : 'text-ink-soft/75'}">${s.ok ? '✅' : '❌'} ${s.label}</span>`)
+            .join('');
+          return `
+            <tr class="border-b border-pine/50 ${r.hit ? 'bg-cinnabar/10' : ''}">
+              <td class="py-2 px-2 text-center text-xs font-sans font-bold">${r.p}</td>
+              <td class="py-2 px-2">
+                <div class="text-xs sm:text-sm font-bold text-ink">${r.name}</div>
+                <div class="mt-0.5 flex flex-wrap">${subsHtml}</div>
+              </td>
+              <td class="py-2 px-2 text-right whitespace-nowrap font-sans">
+                ${r.hit ? `<span class="px-2 py-0.5 rounded bg-cinnabar text-paper-light text-[10px] font-bold">命中分支</span>` : `<span class="text-[10px] text-ink-soft/60">—</span>`}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const historyReviewHtml = sim.history
+        .map(
+          (h) => `
+          <div class="border-l-2 border-bronze pl-3 py-1">
+            <div class="text-xs font-bold text-ink flex flex-wrap items-center gap-2">
+              <span>${h.eventTitle}</span>
+              <span class="px-1.5 py-0.5 rounded bg-paper-dark text-cinnabar font-sans text-[11px]">${h.key}. ${h.label}</span>
+              <span class="text-[11px] font-sans text-ink-soft">→ 武${h.snapshot.w} 民${h.snapshot.m} 謀${h.snapshot.s}</span>
+            </div>
+            <div class="text-xs text-ink-soft mt-0.5">史官批註：${h.note}</div>
+          </div>
+        `
+        )
+        .join('');
+
+      return `
+        <div class="flex flex-col lg:flex-row gap-4 flex-1">
+          ${renderTimeline(sim)}
+          <div class="flex-1 flex flex-col gap-4 min-w-0">
+            <!-- 結局主卡片 -->
+            <div class="scroll-frame rounded-2xl p-5 sm:p-8 animate-card">
+              <div class="flex flex-wrap items-start justify-between gap-4 mb-4 pb-4 border-b border-pine">
+                <div>
+                  <div class="text-xs font-sans font-bold text-bronze mb-1.5">
+                    最終結局揭曉${state.midMutinyStep ? `（嚴格模式：第 ${state.midMutinyStep} 題觸發兵變）` : ''}
+                  </div>
+                  <span class="inline-block px-2.5 py-0.5 rounded border text-xs font-sans font-bold mb-2 ${ending.colorClass}">
+                    ${ending.badge}
+                  </span>
+                  <h2 class="text-2xl sm:text-4xl font-black text-ink tracking-wider">${ending.title}</h2>
+                </div>
+                <div class="seal-stamp w-16 h-16 sm:w-20 sm:h-20 rounded-xl text-xl sm:text-2xl animate-stamp shrink-0">
+                  ${ending.seal}
+                </div>
+              </div>
+
+              <p class="text-sm sm:text-base text-ink leading-loose mb-5 bg-paper border border-pine/70 rounded-xl p-4">
+                ${storyText}
+              </p>
+
+              <div class="grid grid-cols-3 gap-2.5 mb-4">
+                ${renderStatMeter('武力', 'w', sim.w)}
+                ${renderStatMeter('民心', 'm', sim.m)}
+                ${renderStatMeter('謀略', 's', sim.s)}
+              </div>
+              <div class="mb-5">${renderTagsStrip(sim.tags)}</div>
+
+              <div class="flex flex-wrap items-center gap-2.5 pt-4 border-t border-pine font-sans">
+                <button onclick="copyTestReport()" class="seal-solid px-4 py-2.5 rounded-xl text-sm font-bold hover:bg-cinnabar-dark transition cursor-pointer">
+                  一鍵複製測試報告
+                </button>
+                <button onclick="openGalleryModal()" class="px-4 py-2.5 rounded-xl border border-bronze bg-paper-light hover:bg-paper-dark text-sm font-bold text-ink transition">
+                  結局圖鑑
+                </button>
+                <button onclick="undoLastChoice()" class="px-4 py-2.5 rounded-xl border border-pine bg-paper hover:bg-paper-dark text-sm font-bold text-ink transition">
+                  ↩ 重選上一題
+                </button>
+                <button onclick="startNewGame()" class="px-4 py-2.5 rounded-xl border border-cinnabar/60 bg-cinnabar/5 hover:bg-cinnabar/15 text-sm font-bold text-cinnabar transition">
+                  再戰一局
+                </button>
+              </div>
+            </div>
+
+            <!-- 除錯驗算板 -->
+            <details open class="scroll-frame rounded-2xl overflow-hidden">
+              <summary class="px-5 py-3 bg-paper-dark/60 cursor-pointer font-bold text-sm flex items-center justify-between select-none">
+                <span>除錯驗算板（優先序 1 → 7 條件逐條檢查）</span>
+                <span class="text-xs font-sans text-ink-soft font-normal">展開／折疊</span>
+              </summary>
+              <div class="p-4 overflow-x-auto">
+                ${
+                  state.wujiangResult
+                    ? `<div class="mb-3 p-3 rounded-xl bg-wujiang text-paper text-xs font-sans border border-bronze/60">
+                        <strong>終章 E10（選 ${state.wujiangChoice}）：</strong>${state.wujiangResult.checkText}
+                      </div>`
+                    : ''
+                }
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-bronze/40 text-xs font-sans text-bronze">
+                      <th class="py-1.5 px-2 text-center w-10">序</th>
+                      <th class="py-1.5 px-2">結局與子條件檢查</th>
+                      <th class="py-1.5 px-2 text-right w-20">結果</th>
+                    </tr>
+                  </thead>
+                  <tbody>${verifyHtml}</tbody>
+                </table>
+              </div>
+            </details>
+
+            <!-- 本局決策與史官批註回顧 -->
+            <details class="scroll-frame rounded-2xl overflow-hidden">
+              <summary class="px-5 py-3 bg-paper-dark/60 cursor-pointer font-bold text-sm flex items-center justify-between select-none">
+                <span>本局決策與史官批註回顧（${sim.history.length} 幕）</span>
+                <span class="text-xs font-sans text-ink-soft font-normal">展開／折疊</span>
+              </summary>
+              <div class="p-4 space-y-2.5">${historyReviewHtml}</div>
+            </details>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      syncHeaderControls();
+      const main = document.getElementById('app-main');
+      if (state.screen === 'title') main.innerHTML = renderTitleScreen();
+      else if (state.screen === 'playing') main.innerHTML = renderPlayingScreen();
+      else if (state.screen === 'wujiang') main.innerHTML = renderWujiangScreen();
+      else main.innerHTML = renderEndingScreen();
+    }
+
+    /*************************************************************************
+     * 七、3^9 = 19,683 即時窮舉機率演算面板
+     *************************************************************************/
+    let cachedProbStats = null;
+
+    function computeAllProbabilities() {
+      if (cachedProbStats) return cachedProbStats;
+
+      const makeCounters = () => {
+        const branchCounts = {};
+        const finalCounts = {};
+        ENDING_ORDER.forEach((id) => {
+          branchCounts[id] = 0;
+          finalCounts[id] = 0;
+        });
+        return { branchCounts, finalCounts };
+      };
+
+      const std = makeCounters();
+      const strict = makeCounters();
+      const keys = ['A', 'B', 'C'];
+      const path = new Array(9);
+
+      function dfs(depth) {
+        if (depth === 9) {
+          // 標準模式
+          const s1 = simulatePath(path, false);
+          const b1 = classifyAfterNine(s1, false);
+          std.branchCounts[b1]++;
+          if (b1 === 'wujiang_death' || b1 === 'cross_river') {
+            ['A', 'B', 'C'].forEach((wk) => {
+              const r = resolveWujiangChoice(s1, wk);
+              std.finalCounts[r.endingId]++;
+            });
+          } else {
+            std.finalCounts[b1] += 3;
+          }
+
+          // 嚴格模式
+          const s2 = simulatePath(path, true);
+          const b2 = classifyAfterNine(s2, true);
+          strict.branchCounts[b2]++;
+          if (b2 === 'wujiang_death' || b2 === 'cross_river') {
+            ['A', 'B', 'C'].forEach((wk) => {
+              const r = resolveWujiangChoice(s2, wk);
+              strict.finalCounts[r.endingId]++;
+            });
+          } else {
+            strict.finalCounts[b2] += 3;
+          }
+          return;
+        }
+        for (let i = 0; i < 3; i++) {
+          path[depth] = keys[i];
+          dfs(depth + 1);
+        }
+      }
+
+      dfs(0);
+      cachedProbStats = { std, strict, total9: 19683, total10: 59049 };
+      return cachedProbStats;
+    }
+
+    function openProbModal() {
+      const stats = computeAllProbabilities();
+      const renderBars = (counts, total) =>
+        ENDING_ORDER.map((id) => {
+          const e = ENDINGS[id];
+          const cnt = counts[id];
+          const pct = ((cnt / total) * 100).toFixed(2);
+          return `
+            <div class="mb-2">
+              <div class="flex items-center justify-between text-xs mb-0.5">
+                <span class="font-bold text-ink">${e.priority}. ${e.title}</span>
+                <span class="text-ink-soft">${pct}%（${cnt.toLocaleString()}）</span>
+              </div>
+              <div class="w-full h-2.5 bg-paper-dark rounded-full overflow-hidden border border-pine/50">
+                <div class="h-full ${id === 'mutiny' || id === 'wujiang_death' ? 'bg-cinnabar' : id === 'hermit' || id === 'cross_river' ? 'bg-indigo' : 'bg-bronze'} rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      const demoHtml = DEMO_ROUTES.map(
+        (d) => `
+          <div class="rounded-xl border border-pine bg-paper-light p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-ink">${d.name}</div>
+              <div class="text-[11px] font-mono text-cinnabar mt-0.5">${d.code}</div>
+              <div class="text-[11px] text-ink-soft mt-1">${d.desc}</div>
+            </div>
+            <button onclick="loadDemoRoute('${d.code}')" class="w-full py-1.5 rounded-lg bg-bronze/15 hover:bg-bronze/30 border border-bronze/50 text-xs font-bold text-ink transition cursor-pointer">
+              一鍵試跑此路線 →
+            </button>
+          </div>
+        `
+      ).join('');
+
+      document.getElementById('prob-content').innerHTML = `
+        <div>
+          <h3 class="text-sm font-bold text-bronze mb-2.5">七組一鍵試跑示範路線</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">${demoHtml}</div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-pine bg-paper p-4">
+            <h4 class="text-sm font-bold text-ink mb-3">標準結算模式：9 題結束分支（/ 19,683）</h4>
+            ${renderBars(stats.std.branchCounts, stats.total9)}
+          </div>
+          <div class="rounded-xl border border-pine bg-paper p-4">
+            <h4 class="text-sm font-bold text-ink mb-3">嚴格內亂模式：9 題結束分支（/ 19,683）</h4>
+            ${renderBars(stats.strict.branchCounts, stats.total9)}
+          </div>
+          <div class="rounded-xl border border-bronze/60 bg-paper-light p-4">
+            <h4 class="text-sm font-bold text-ink mb-3">標準結算：含 E10 隨機均等終局（/ 59,049）</h4>
+            ${renderBars(stats.std.finalCounts, stats.total10)}
+          </div>
+          <div class="rounded-xl border border-bronze/60 bg-paper-light p-4">
+            <h4 class="text-sm font-bold text-ink mb-3">嚴格內亂：含 E10 隨機均等終局（/ 59,049）</h4>
+            ${renderBars(stats.strict.finalCounts, stats.total10)}
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('modal-prob');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    /*************************************************************************
+     * 八、結局圖鑑與複製測試報告
+     *************************************************************************/
+    function openGalleryModal() {
+      const data = loadGallery();
+      let unlockedCount = 0;
+
+      document.getElementById('gallery-content').innerHTML = ENDING_ORDER.map((id) => {
+        const e = ENDINGS[id];
+        const count = data[id] || 0;
+        const unlocked = count > 0;
+        if (unlocked) unlockedCount++;
+
+        if (unlocked) {
+          return `
+            <div class="rounded-xl border border-bronze/60 bg-paper-light p-4 flex flex-col gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-sans font-bold px-2 py-0.5 rounded border ${e.colorClass}">${e.badge}</span>
+                  <h3 class="text-base font-black text-ink mt-1.5">${e.priority}. ${e.title}</h3>
+                </div>
+                <span class="seal-stamp w-11 h-11 rounded-lg text-xs shrink-0">${e.seal}</span>
+              </div>
+              <p class="text-xs text-ink-soft leading-relaxed">${e.story}</p>
+              <div class="pt-2 mt-auto border-t border-pine/50 flex items-center justify-between text-[11px] font-sans text-ink-soft">
+                <span>${e.condText}</span>
+                <span class="font-bold text-indigo whitespace-nowrap ml-2">達成 ${count} 次</span>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-xl border border-dashed border-pine bg-paper-dark/45 p-4 flex flex-col gap-2 opacity-85">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-sans font-bold px-2 py-0.5 rounded bg-paper-dark text-ink-soft">${e.badge}</span>
+                <h3 class="text-base font-bold text-ink-soft mt-1.5">${e.priority}. ？？？</h3>
+              </div>
+              <span class="w-11 h-11 rounded-lg border border-dashed border-pine flex items-center justify-center text-xs text-ink-soft/60">未解</span>
+            </div>
+            <p class="text-xs font-sans text-ink-soft/80">解鎖線索：${e.condText}</p>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('gallery-summary-text').textContent = `已解鎖 ${unlockedCount} / 7 種結局`;
+      const modal = document.getElementById('modal-gallery');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function resetGallery() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      updateGalleryBadge();
+      openGalleryModal();
+      showToast('已清除所有結局圖鑑紀錄');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function backdropClose(event, id) {
+      if (event.target && event.target.id === id) closeModal(id);
+    }
+
+    function copyTestReport() {
+      const sim = simulatePath(state.choices, state.strictMode);
+      const branch = classifyAfterNine(sim, state.strictMode);
+      const finalId = state.wujiangResult ? state.wujiangResult.endingId : branch;
+      const ending = ENDINGS[finalId];
+      const trace = sim.history.map((h) => `E${h.eventId}:${h.key}(武${h.snapshot.w}/民${h.snapshot.m}/謀${h.snapshot.s})`).join(' → ');
+
+      const text = [
+        `【《楚漢棋局：霸王抉擇》完整版測試報告】`,
+        `模式：${state.strictMode ? '嚴格內亂' : '標準結算'} ｜ ${state.showPreview ? '顯示預覽' : '盲選模式'}`,
+        `路線代碼：${state.choices.join('-')}${state.wujiangChoice ? ` [E10:${state.wujiangChoice}]` : ''}`,
+        `數值軌跡：${trace}`,
+        `最終數值：武力 ${sim.w} / 民心 ${sim.m} / 謀略 ${sim.s}`,
+        `取得標記：${sim.tags.join('、') || '無'}`,
+        `最終結局：[${ending.badge}] ${ending.title}`,
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('✅ 已複製測試報告至剪貼簿！');
+      } catch (e) {
+        showToast('⚠ 複製失敗，請手動選取');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // 啟動遊戲
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
